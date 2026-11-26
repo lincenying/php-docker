@@ -11,7 +11,7 @@ require 'log.class.php';
 class DB
 {
     # @object, The PDO object
-    private PDO $pdo;
+    private ?PDO $pdo = null;
 
     # @object, PDO语句对象
     private PDOStatement $sQuery;
@@ -96,11 +96,12 @@ class DB
      *   如果您想关闭PDO连接，可以使用这个小方法
      *
      */
-    public function CloseConnection()
+    public function CloseConnection(): void
     {
-        # Set the PDO object to null to close the connection
+        # 置空 PDO 对象即可关闭连接
         # http://www.php.net/manual/en/pdo.connections.php
-        $this->pdo = new PDO('');
+        $this->pdo = null;
+        $this->bConnected = false;
     }
 
     /**
