@@ -8,7 +8,7 @@
 class Log
 {
     # @string, Log directory name
-    private $path = LCY_ROOT . 'logs/';
+    private string $path = LCY_ROOT . 'logs/';
 
     # @void, Default Constructor, Sets the timezone and path of the log files.
     public function __construct()
@@ -29,7 +29,7 @@ class Log
      *     5. If log exists, edit method called.
      *     6. Edit method modifies the current log.
      */
-    public function write($message)
+    public function write(string $message)
     {
         if (! is_dir($this->path) && ! mkdir($this->path, 0755, true) && ! is_dir($this->path)) {
             return;

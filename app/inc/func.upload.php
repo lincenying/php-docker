@@ -3,7 +3,7 @@
 class upload
 {
     //S=================图片上传参数===================
-    private $files       = '';
+    private array $files = [];
     private $fileNum     = 0;       //上传文件数量
     private $filePath    = '';      //附件上传绝对路径
     private $publicPath  = '';      //返回给调用方的相对路径
@@ -40,9 +40,9 @@ class upload
     //裁切图片: 将图片等比例裁切成设置的大小, 超出则裁切,不够则填补
     //缩略图: 按等比将图片缩小
 
-    public function __construct($initArray)
+    public function __construct(array $initArray)
     {
-        if (! empty($initArray['files'])) {
+        if (! empty($initArray['files']) && is_array($initArray['files'])) {
             $this->files = $initArray['files'];
         }
         $relative = 'upload/' . date('Ym') . '/';
@@ -102,7 +102,7 @@ class upload
         $this->nowDate = date('YmdHis');
     }
 
-    private function getInfo($photo)
+    private function getInfo(string $photo): array
     {
         $photo             = $this->filePath . $photo;
         $imageInfo         = getimagesize($photo);
@@ -113,7 +113,7 @@ class upload
         return $imgInfo;
     }
 
-    private function getType($img_name)
+    private function getType(string $img_name): string
     {
         $name_array = explode('.', $img_name);
         if (preg_match('/\.(gif|jpg|jpeg|png)$/', $img_name, $matches)) {
@@ -124,35 +124,32 @@ class upload
         return $type;
     }
 
-    private function createImage($type, $img_name)
+    private function createImage(string $type, string $img_name): \GdImage  | false
     {
         if (! $type) {
             $type = $this->getType($img_name);
         }
         switch ($type) {
             case 'gif':
-                if (function_exists('imagecreatefromgif')) {
-                    $tmp_img = @imagecreatefromgif($img_name);
+                if (! function_exists('imagecreatefromgif')) {
+                    return false;
                 }
-                break;
+                return @imagecreatefromgif($img_name);
             case 'jpg':
-                $tmp_img = imagecreatefromjpeg($img_name);
-                break;
+            case 'jpeg':
+                return imagecreatefromjpeg($img_name);
             case 'png':
-                $tmp_img = imagecreatefrompng($img_name);
-                break;
+                return imagecreatefrompng($img_name);
             default:
-                $tmp_img = '';
-                break;
+                return false;
         }
-        return $tmp_img;
     }
 
-    private function getPos($sourcefile_width, $sourcefile_height, $pos, $logo_image = '')
+    private function getPos(int $sourcefile_width, int $sourcefile_height, int|string|array $pos, ?\GdImage $logo_image = null): array
     {
-        if ($logo_image) {
-            $insertfile_width  = imagesx($logo_image);
-            $insertfile_height = imagesy($logo_image);
+        if ($logo_image instanceof \GdImage) {
+            $insertfile_width  = imagesx($logo_image) ?: 0;
+            $insertfile_height = imagesy($logo_image) ?: 0;
         } else {
             $lineCount         = explode("\r\n", $this->waterText);
             $fontSize          = imagettfbbox($this->textSize, $this->logoAngle, $this->fontType, $this->waterText);
@@ -226,14 +223,14 @@ class upload
         return ['dest_x' => $dest_x, 'dest_y' => $dest_y];
     }
 
-    public function smallImg($photo)
+    public function smallImg(string $photo)
     {
         $imgInfo = $this->getInfo($photo);
         $photo   = $this->filePath . $photo; //获得图片源
         $type    = $this->getType($photo);
         $newName = substr($imgInfo['name'], 0, strrpos($imgInfo['name'], '.')) . '.jpg'; //缩略图片名称
         $img     = $this->createImage($type, $photo);
-        if (empty($img)) {
+        if (! $img instanceof \GdImage) {
             return false;
         }
         $width  = $this->smallWidth > $imgInfo['width'] ? $imgInfo['width'] : $this->smallWidth;
@@ -266,14 +263,14 @@ class upload
         ImageDestroy($img);
     }
 
-    public function waterMark($photo)
+    public function waterMark(string $photo)
     {
         $imgInfo = $this->getInfo($photo);
         $photo   = $this->filePath . $photo;
         $type    = $this->getType($photo);
         $newName = substr($imgInfo['name'], 0, strrpos($imgInfo['name'], '.')) . '_mark.jpg'; //加水印的图片名
         $img     = $this->createImage($type, $photo);
-        if (empty($img)) {
+        if (! $img instanceof \GdImage) {
             return false;
         }
         $width  = $this->maxWidth > $imgInfo['width'] ? $imgInfo['width'] : $this->maxWidth;
@@ -281,12 +278,23 @@ class upload
         $srcW   = $imgInfo['width'];
         $srcH   = $imgInfo['height'];
         if ($srcW * $width > $srcH * $height) {
-            $height = round(($srcH * $width) / $srcW);
+            $height = (int) round(($srcH * $width) / $srcW);
         } else {
-            if (function_exists('imagecreatetruecolor')) {
-                $newImg = imagecreatetruecolor($width, $height);
-            } else {
-                $newImg = imagecreate($width, $height);
+            $width = (int) round(($srcW * $height) / $srcH);
+        }
+        $width  = (int) $width;
+        $height = (int) $height;
+
+        if (function_exists('imagecreatetruecolor')) {
+            $newImg = imagecreatetruecolor($width, $height);
+            if ($newImg === false) {
+                return false;
+            }
+            @ImageCopyResampled($newImg, $img, 0, 0, 0, 0, $width, $height, $imgInfo['width'], $imgInfo['height']);
+        } else {
+            $newImg = imagecreate($width, $height);
+            if ($newImg === false) {
+                return false;
             }
             @ImageCopyResized($newImg, $img, 0, 0, 0, 0, $width, $height, $imgInfo['width'], $imgInfo['height']);
         }
@@ -298,8 +306,11 @@ class upload
             $this->logoName  = strtolower(trim($this->logoName));
             $logo_image_type = $this->getType($this->logoName);
             $logo_image      = $this->createImage($logo_image_type, $this->logoName);
-            $logo_image_w    = imagesx($logo_image);
-            $logo_image_h    = imagesy($logo_image);
+            if (! $logo_image instanceof \GdImage) {
+                return false;
+            }
+            $logo_image_w    = (int) imagesx($logo_image);
+            $logo_image_h    = (int) imagesy($logo_image);
             $temp_logo_image = $this->getPos($width, $height, $this->logoPos, $logo_image);
             $logo_image_x    = (int) ceil($temp_logo_image['dest_x']);
             $logo_image_y    = (int) ceil($temp_logo_image['dest_y']);
@@ -327,7 +338,7 @@ class upload
         ImageDestroy($img);
     }
 
-    public function myImageResize($src_file, $dst_file = '')
+    public function myImageResize(string $src_file, string $dst_file = ''): string | bool
     {
         if ($dst_file == '') {
             $src_file_ = explode('.', $src_file);
@@ -345,9 +356,12 @@ class upload
         $type = $this->getType($src_file);
 
         $src_img = $this->createImage($type, $src_file);
+        if (! $src_img instanceof \GdImage) {
+            return false;
+        }
 
-        $w       = imagesx($src_img);
-        $h       = imagesy($src_img);
+        $w       = (int) imagesx($src_img);
+        $h       = (int) imagesy($src_img);
         $ratio_w = (1.0 * $this->newWidth) / $w;
         $ratio_h = (1.0 * $this->newHeight) / $h;
         $ratio   = 1.0;
@@ -375,7 +389,7 @@ class upload
                     imagepng($new_img, $dst_file, 100);
                     break;
                 case 'gif':
-                    imagegif($new_img, $dst_file, 100);
+                    imagegif($new_img, $dst_file);
                     break;
                 default:
                     break;
@@ -403,16 +417,16 @@ class upload
                     imagepng($new_img, $dst_file, 100);
                     break;
                 case 'gif':
-                    imagegif($new_img, $dst_file, 100);
+                    imagegif($new_img, $dst_file);
                     break;
                 default:
-                    reak;
+                    break;
             }
         } // if3
         return $dst_file;
     } // end function
 
-    private function creatName($thisFileName)
+    private function creatName(string $thisFileName): array
     {
         $fileExt = image_extension((string) $thisFileName);
         if ($fileExt === '') {
@@ -437,7 +451,7 @@ class upload
         return $return;
     }
 
-    private function createDir($dir)
+    private function createDir(string $dir): void
     {
         if ($dir === '' || is_dir($dir)) {
             return;
@@ -459,7 +473,7 @@ class upload
         ];
     }
 
-    private function storeOne(string $tmp, string $name, int $size, $fileText): array
+    private function storeOne(string $tmp, string $name, int $size, string $fileText): array
     {
         if ($size > $this->attaMaxSize) {
             return $this->emptyUpload('文件大小超出限制(' . $this->attaMaxSize . '字节)', $name);
@@ -552,7 +566,7 @@ class upload
             (string) $this->files['tmp_name'],
             (string) $this->files['name'],
             (int) ($this->files['size'] ?? 0),
-            $this->fileText
+            is_string($this->fileText) ? $this->fileText : ''
         );
     }
 }

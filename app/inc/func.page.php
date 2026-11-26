@@ -69,7 +69,7 @@ class page
      * @param array $array['total'],$array['per_page'],$array['now_index'],$array['url'],$array['ajax']...
      */
 
-    public function __construct($array)
+    public function __construct(array|int $array)
     {
         if (is_array($array)) {
             if (! array_key_exists('total', $array)) {
@@ -119,7 +119,7 @@ class page
      * @param string $value
      */
 
-    public function set($var, $value)
+    public function set(string $var, mixed $value)
     {
         if (in_array($var, get_object_vars($this))) {
             $this->$var = $value;
@@ -133,13 +133,13 @@ class page
      *
      * @param string $action 默认ajax触发的动作。
      */
-    public function open_ajax($action)
+    public function open_ajax(string $action)
     {
         $this->is_ajax          = true;
         $this->ajax_action_name = $action;
     }
 
-    public function page_bar($style = 'page')
+    public function page_bar(string $style = 'page')
     {
         return '<li class="text">共' . $this->total . '条记录,' . $this->now_index . '/' . $this->total_page . '页 </li>';
     }
@@ -151,7 +151,7 @@ class page
      * @return string
      */
 
-    public function next_page($style = '')
+    public function next_page(string $style = '')
     {
         if ($this->now_index < $this->total_page) {
             return '<li class="next">' . $this->_get_link($this->_get_url($this->now_index + 1), $this->next_page, $style) . '</li>';
@@ -166,7 +166,7 @@ class page
      * @return string
      */
 
-    public function pre_page($style = '')
+    public function pre_page(string $style = '')
     {
         if ($this->now_index > 1) {
             return '<li class="prev">' . $this->_get_link($this->_get_url($this->now_index - 1), $this->pre_page, $style) . '</li>';
@@ -180,7 +180,7 @@ class page
      * @return string
      */
 
-    public function first_page($style = '')
+    public function first_page(string $style = '')
     {
         if ($this->now_index == 1) {
             return '<li class="prev"><a href="javascript:;">' . $this->first_page . '</a></li>';
@@ -194,7 +194,7 @@ class page
      * @return string
      */
 
-    public function last_page($style = '')
+    public function last_page(string $style = '')
     {
         if ($this->now_index == $this->total_page) {
             return '<li class="next"><a href="javascript:;">' . $this->last_page . '</a></li>';
@@ -202,7 +202,7 @@ class page
         return '<li class="next">' . $this->_get_link($this->_get_url($this->total_page), $this->last_page, $style) . '</li>';
     }
 
-    public function nowbar($style = '', $now_index_style = 'active')
+    public function nowbar(string $style = '', string $now_index_style = 'active')
     {
         $plus = ceil($this->page_bar_num / 2);
         if ($this->page_bar_num - $plus + $this->now_index > $this->total_page) {
@@ -266,8 +266,9 @@ class page
      * @return string
      */
 
-    public function show($mode = 1)
+    public function show(int $mode = 1)
     {
+        $return = '';
         switch ($mode) {
             case '1':
                 $this->first_page = '<span class="icon-fast-backward"></span>';
@@ -317,7 +318,7 @@ class page
      * @param: String $url
      * @return boolean
      */
-    public function set_url($url = '')
+    public function set_url(string $url = '')
     {
         if (! empty($url)) {
             //手动设置
@@ -356,7 +357,7 @@ class page
      *
      */
 
-    public function set_now_index($now_index)
+    public function set_now_index(int|string $now_index)
     {
         if (empty($now_index)) {
             //系统获取
@@ -384,7 +385,7 @@ class page
      * @return string $url
      */
 
-    public function _get_url($pageno = 1)
+    public function _get_url(int $pageno = 1)
     {
         return $this->url . $pageno;
     }
@@ -396,7 +397,7 @@ class page
      * @return string $url
      */
 
-    public function _get_text($str)
+    public function _get_text(string $str)
     {
         return $this->format_left . $str . $this->format_right;
     }
@@ -404,7 +405,7 @@ class page
     /**
      * 获取链接地址
      */
-    public function _get_link($url, $text, $style = '')
+    public function _get_link(string $url, string|int $text, string $style = '')
     {
         $style = empty($style) ? '' : 'class="' . $style . '"';
         switch ($text) {
@@ -436,12 +437,12 @@ class page
      * 出错处理方式
      */
 
-    public function error($function, $errormsg)
+    public function error(string $function, string $errormsg)
     {
         die('Error in file <b>' . __FILE__ . '</b> ,Function <b>' . $function . '()</b> :' . $errormsg);
     }
 
-    public function replacePjax($url)
+    public function replacePjax(string $url)
     {
         $return  = [];
         $arr_url = explode('&', $url);
@@ -458,7 +459,7 @@ class page
         }
     }
 
-    public function parseurl($url = '')
+    public function parseurl(string $url = '')
     {
         // $tmpurl =  urlencode($url);
         // $pattern = array("%3F", "%3D", "%26", "%25","%3A", "%2F", "%40");

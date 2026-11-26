@@ -155,7 +155,7 @@ function is_uploaded_image(string $tmp, string $filename): bool
 /*
  **判断邮箱地址**
  */
-function check_email($inAddress)
+function check_email(string $inAddress)
 {
     return is_string($inAddress) && filter_var($inAddress, FILTER_VALIDATE_EMAIL) !== false;
 }
@@ -163,7 +163,7 @@ function check_email($inAddress)
 /**
  * 判断是否为图片
  */
-function check_file_type($str)
+function check_file_type(string $str)
 {
     $tmpfiletype = false;
     $filetypes   = 'jpg,gif,png,jpeg,webp';
@@ -197,7 +197,7 @@ function check_spider()
 /**
  * 判断是否为空
  */
-function _is_empty($str)
+function _is_empty(string $str)
 {
     return ! isset($str)  ?true : ($str === 0 || $str === '0' || ! empty($str)  ?false : true);
 }
@@ -205,7 +205,7 @@ function _is_empty($str)
 /**
  * 判断是否为数字
  */
-function _is_int($str)
+function _is_int(string $str)
 {
     return is_scalar($str) && preg_match('/^[0-9]+$/', (string) $str) === 1;
 }
@@ -274,7 +274,7 @@ function get_agent()
 /**
  * 用于把文件的内容读入到一个字符串中
  */
-function get_content($url, $method = 'GET', $header_array = [], $post = null, $proxy = '', $return = 'html')
+function get_content(string $url, string $method = 'GET', array $header_array = [], ?array $post = null, string $proxy = '', string $return = 'html')
 {
     $context                    = [];
     $context['http']['timeout'] = 60;
@@ -291,8 +291,9 @@ function get_content($url, $method = 'GET', $header_array = [], $post = null, $p
         ksort($post);
         $context['http']['content'] = http_build_query($post, '', '&');
     }
-    $context = stream_context_create($context);
-    $file    = @file_get_contents($url, false, $context);
+    $context              = stream_context_create($context);
+    $http_response_header = [];
+    $file                 = @file_get_contents($url, false, $context);
     if ($return == 'html') {
         return $file;
     } else {
@@ -303,7 +304,7 @@ function get_content($url, $method = 'GET', $header_array = [], $post = null, $p
 /**
  * 返回两个日期之间的时间间隔
  */
-function get_date_diff($unit, $date1, $date2)
+function get_date_diff(string $unit, string $date1, string $date2)
 {
     switch ($unit) {
         case 's':
@@ -339,7 +340,7 @@ function get_date_diff($unit, $date1, $date2)
 /**
  * 获取文件扩展名
  */
-function get_ext_name($name)
+function get_ext_name(string $name)
 {
     if (strrpos($name, '.') == false) {
         return '';
@@ -351,7 +352,7 @@ function get_ext_name($name)
 /*
  ** 日期格式化函数
  */
-function get_fix_date($format, $date = '')
+function get_fix_date(string $format, string $date = '')
 {
     $fixtime = 86400;
     $tmpdate = $date == '' ? date($format, time() + $fixtime) : date($format, strtotime($date));
@@ -361,7 +362,7 @@ function get_fix_date($format, $date = '')
 /**
  * 提取内容中的第一张图片地址
  */
-function get_img_from_content($content)
+function get_img_from_content(string $content)
 {
     if (preg_match_all('/<img.*?src=(.+?)(\s|>)/is', $content, $match)) {
         $match[1] = str_replace(["'", '"'], '', $match[1]);
@@ -395,7 +396,7 @@ function get_ip()
 /**
  * MD5加密
  */
-function get_md5($str, $type = 'encode')
+function get_md5(string $str, string $type = 'encode')
 {
     $val      = 'Q,W,E,R,T,Y,U,I,O,P,A,S,D,F,G,H,J,K,L,Z,X,C,V,B,N,M,1,2,3,4,5,6,7,8,9,0';
     $key      = '0,1,2,3,4,5,6,7,8,9,a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z';
@@ -433,7 +434,7 @@ function get_microtime()
 /**
  * 获取月份的天数
  */
-function get_month_day($month, $year)
+function get_month_day(int $month, int $year)
 {
     switch ($month) {
         case 2:
@@ -470,7 +471,7 @@ function get_ms()
 /**
  * 读取字符开始的位置
  */
-function get_of_first_index($str, $start)
+function get_of_first_index(string $str, int $start)
 {
     $char_aci = ord(substr($str, $start - 1, 1));
     if (223 < $char_aci && $char_aci < 240) {
@@ -489,7 +490,7 @@ function get_of_first_index($str, $start)
  ** 随机产生字符串
  */
 
-function get_random_str($length, $type)
+function get_random_str(int $length, string $type)
 {
     switch ($type) {
         case 'A':
@@ -522,7 +523,7 @@ function get_random_str($length, $type)
 /**
  * 将SQL语句用MD5加密, 用于memcache的key
  */
-function get_sql_md5($sql, $array = [])
+function get_sql_md5(string $sql, array $array = [])
 {
     $tmpSql = $sql;
     $index  = 0;
@@ -537,7 +538,7 @@ function get_sql_md5($sql, $array = [])
 /**
  * 返回几分钟前
  */
-function get_time_ago($the_time)
+function get_time_ago(string $the_time)
 {
     $now_time  = date('Y-m-d H:i:s');
     $now_time  = strtotime($now_time);
@@ -563,7 +564,7 @@ function get_time_ago($the_time)
 /**
  * 返回已添加指定时间间隔的日期
  */
-function _date_add($unit, $int, $date)
+function _date_add(string $unit, int $int, string $date)
 {
     $dateTimeArray = getdate(strtotime($date));
     $hours         = $dateTimeArray['hours'];
@@ -611,7 +612,7 @@ function _date_add($unit, $int, $date)
 /**
  * 字符串反编码
  */
-function decode_html($fString)
+function decode_html(string $fString)
 {
     if ($fString != '') {
         $fString = str_replace('&lt;br /&gt;', chr(10) & chr(10), $fString);
@@ -628,7 +629,7 @@ function decode_html($fString)
 /**
  * 字符串编码
  */
-function encode_html($fString)
+function encode_html(string $fString)
 {
     $val = preg_replace(['/\</i', '/\>/i'], ['&lt;', '&gt;'], $fString);
     //$val = preg_replace('/([\x00-\x08,\x0b-\x0c,\x0e-\x19])/', '', $val);
@@ -775,7 +776,7 @@ function encode_html($fString)
 /**
  * 隐藏Ip最后一段
  */
-function hidden_ip($ip)
+function hidden_ip(string $ip)
 {
     global $userisadmin;
     if (! empty($userisadmin) && $userisadmin > 0) {
@@ -793,7 +794,7 @@ function hidden_ip($ip)
 /**
  * 屏蔽部分非法字符
  */
-function remove_block($str)
+function remove_block(string $str)
 {
     $str = str_replace("'", '', $str);
     $str = str_replace('"', '', $str);
@@ -803,7 +804,7 @@ function remove_block($str)
 /**
  * 清除HTML标签
  */
-function remove_html_tag($str)
+function remove_html_tag(string $str)
 {
     $str = preg_replace('/<\/?([^>]*)>/is', '', $str);
     return $str;
@@ -812,7 +813,7 @@ function remove_html_tag($str)
 /**
  * 字符串最后一位存在某字符时,则去除
  */
-function remove_last_str($str, $sign)
+function remove_last_str(string $str, string $sign)
 {
     $str     = trim($str);
     $len     = strlen($str);
@@ -827,7 +828,7 @@ function remove_last_str($str, $sign)
 /**
  * 替换单引号及双引号
  */
-function replace_quotes($str, $isdel = 9)
+function replace_quotes(string $str, int $isdel = 9)
 {
     $str = trim($str);
     if ($isdel == 9) {
@@ -846,7 +847,7 @@ function replace_quotes($str, $isdel = 9)
  * $start => 开始位置
  * $len => 截取长度
  */
-function str_cut($str, $start, $len)
+function str_cut(string $str, int $start, int $len)
 {
     if ($start < 0) {
         $start = strlen($str) + $start;
@@ -863,7 +864,7 @@ function str_cut($str, $start, $len)
  **$length ==> 截取的长度
  **$sss ==> 是否加省略号
  */
-function words_cut($string, $length, $sss = 0)
+function words_cut(string $string, int $length, int $sss = 0)
 {
     if (strlen($string) > $length) {
         $addstr = '';
@@ -888,7 +889,7 @@ function words_cut($string, $length, $sss = 0)
 // 消息类
 class message
 {
-    public function show_err($str, $url = 'javascript:history.go(-1);', $sec = '5')
+    public function show_err(string $str, string $url = 'javascript:history.go(-1);', string $sec = '5')
     {
         $html = file_get_contents(LCY_ROOT . 'member/msg.html');
         $str  = empty($str) ? '您所请求的页面地址不存在!' : $str;
@@ -898,7 +899,7 @@ class message
         echo $html;
         exit();
     }
-    public function show_404($str = '')
+    public function show_404(string $str = '')
     {
         $html = file_get_contents(LCY_ROOT . 'member/404.html');
         $str  = empty($str) ? '您所请求的页面地址不存在!' : $str;
@@ -906,7 +907,7 @@ class message
         echo $html;
         exit();
     }
-    public function go_url($url)
+    public function go_url(string $url)
     {
         header('Location: ' . $url);
         exit();
@@ -916,11 +917,11 @@ class message
 // sesion操作类
 class session
 {
-    public function set($var, $val)
+    public function set(string $var, mixed $val)
     {
         $_SESSION[$var] = $val;
     }
-    public function get($var)
+    public function get(string $var)
     {
         return $_SESSION[$var];
     }
@@ -929,15 +930,15 @@ class session
 // cookie操作类
 class cookie
 {
-    public function set($var, $val, $times = 86400)
+    public function set(string $var, string $val, int $times = 86400)
     {
         setcookie($var, $val, time() + $times, '/');
     }
-    public function get($var)
+    public function get(string $var)
     {
         return isset($_COOKIE[$var]) ? $_COOKIE[$var] : null;
     }
-    public function remove($var)
+    public function remove(string $var)
     {
         setcookie($var, '', time() - 1, '/');
     }

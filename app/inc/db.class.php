@@ -11,22 +11,22 @@ require 'log.class.php';
 class DB
 {
     # @object, The PDO object
-    private $pdo;
+    private PDO $pdo;
 
     # @object, PDO语句对象
-    private $sQuery;
+    private PDOStatement $sQuery;
 
     # @array,  数据库设置
-    private $settings;
+    private array $settings;
 
     # @bool ,  连接到数据库
-    private $bConnected = false;
+    private bool $bConnected = false;
 
     # @object,  用于记录异常的对象
-    private $log;
+    private Log $log;
 
     # @array, SQL查询的参数
-    private $parameters;
+    private array $parameters;
 
     /**
      *   Default Constructor
@@ -100,7 +100,7 @@ class DB
     {
         # Set the PDO object to null to close the connection
         # http://www.php.net/manual/en/pdo.connections.php
-        $this->pdo = null;
+        $this->pdo = new PDO('');
     }
 
     /**
@@ -113,7 +113,7 @@ class DB
      *    5. 关于异常:写异常到日志+ SQL查询.
      *    6. 重新设置参数.
      */
-    private function Init($query, $parameters = '')
+    private function Init(string $query, array|string|null $parameters = null)
     {
         # Connect to database
         if (! $this->bConnected) {
@@ -158,10 +158,10 @@ class DB
      *    @void
      *
      *    将参数添加到参数数组中
-     *    @param string $para
-     *    @param string $value
+     *    @param string|int $para
+     *    @param mixed $value
      */
-    public function bind($para, $value)
+    public function bind(string|int $para, mixed $value)
     {
         // $this->parameters[sizeof($this->parameters)] = [':' . $para, $value];
         if (is_int($para)) {
@@ -176,7 +176,7 @@ class DB
      *    向参数数组添加更多参数
      *    @param array $parray
      */
-    public function bindMore($parray)
+    public function bindMore(array|string|null $parray)
     {
         if (empty($this->parameters) && is_array($parray)) {
             $columns = array_keys($parray);
@@ -194,7 +194,7 @@ class DB
      *    @param  int    $fetchmode
      *    @return mixed
      */
-    public function query($query, $params = null, $fetchmode = PDO::FETCH_ASSOC)
+    public function query(string $query, ?array $params = null, int $fetchmode = PDO::FETCH_ASSOC)
     {
         $query = trim(str_replace("\r", ' ', $query));
 
@@ -257,7 +257,7 @@ class DB
      *    @param  array  $params
      *    @return array
      */
-    public function column($query, $params = null)
+    public function column(string $query, ?array $params = null)
     {
         $this->Init($query, $params);
         $Columns = $this->sQuery->fetchAll(PDO::FETCH_NUM);
@@ -278,7 +278,7 @@ class DB
      *       @param  int    $fetchmode
      *    @return array
      */
-    public function row($query, $params = null, $fetchmode = PDO::FETCH_ASSOC)
+    public function row(string $query, ?array $params = null, int $fetchmode = PDO::FETCH_ASSOC)
     {
         $this->Init($query, $params);
         $result = $this->sQuery->fetch($fetchmode);
@@ -292,7 +292,7 @@ class DB
      *    @param  array  $params
      *    @return string
      */
-    public function single($query, $params = null)
+    public function single(string $query, ?array $params = null)
     {
         $this->Init($query, $params);
         $result = $this->sQuery->fetchColumn();
@@ -304,7 +304,7 @@ class DB
      *
      * @param  string $message
      * @param  string $sql
-     * @return string
+     * @return void
      */
     private function fail(string $message, string $sql = ''): void
     {

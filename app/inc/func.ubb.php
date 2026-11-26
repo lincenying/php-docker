@@ -17,7 +17,7 @@ class ubb
     public $autoLink       = 0;
     public $isRss          = false;
 
-    public function setString($str)
+    public function setString(string $str)
     {
         $this->message = $str;
     }
@@ -116,7 +116,7 @@ class ubb
         return str_replace(["\t", '   ', '  '], ['&nbsp; &nbsp; &nbsp; &nbsp; ', '&nbsp; &nbsp;', '&nbsp;&nbsp;'], $message);
     }
 }
-function bbCodeUrl1($m)
+function bbCodeUrl1(array $m)
 {
     global $ubb;
     $url = $m[1];
@@ -146,7 +146,7 @@ function bbCodeUrl1($m)
     }
     return $tag;
 }
-function bbCodeUrl2($m)
+function bbCodeUrl2(array $m)
 {
     global $ubb;
     $url = $m[3];
@@ -169,7 +169,7 @@ function bbCodeUrl2($m)
     }
     return $tag;
 }
-function parseUrl($m)
+function parseUrl(array $m)
 {
     $url  = $m[1];
     $text = $m[5];
@@ -192,7 +192,7 @@ function parseUrl($m)
     $return = '<a href="' . $url . '" target="_blank" rel="nofollow">' . $text . '</a>';
     return $return;
 }
-function parseImgUrl($m)
+function parseImgUrl(array $m)
 {
     $url     = $m[1];
     $img     = $m[2];
@@ -219,7 +219,7 @@ function parseImgUrl($m)
     return $return;
 }
 
-function parseEmail($m)
+function parseEmail(array $m)
 {
     $email = $m[1];
     $text  = $m[4];
@@ -231,7 +231,7 @@ function parseEmail($m)
     }
 }
 
-function parseTable($m)
+function parseTable(array $m)
 {
     $width   = $m[1];
     $bgcolor = $m[2];
@@ -260,7 +260,7 @@ function parseTable($m)
     $return .= '</table>';
     return $return;
 }
-function parseTrTr($m)
+function parseTrTr(array $m)
 {
     $bgcolor = 'tr';
     $colspan = $m[1];
@@ -268,7 +268,7 @@ function parseTrTr($m)
     $width   = $m[3];
     return ($bgcolor == 'td' ? '</td>' : '<tr' . ($bgcolor ? ' bgcolor="' . $bgcolor . '"' : '') . '>') . '<td' . ($colspan > 1 ? ' colspan="' . $colspan . '"' : '') . ($rowspan > 1 ? ' rowspan="' . $rowspan . '"' : '') . ($width ? ' width="' . $width . '"' : '') . '>';
 }
-function parseTrTd($m)
+function parseTrTd(array $m)
 {
     $bgcolor = $m[1];
     $colspan = $m[2];
@@ -276,7 +276,7 @@ function parseTrTd($m)
     $width   = $m[4];
     return ($bgcolor == 'td' ? '</td>' : '<tr' . ($bgcolor ? ' bgcolor="' . $bgcolor . '"' : '') . '>') . '<td' . ($colspan > 1 ? ' colspan="' . $colspan . '"' : '') . ($rowspan > 1 ? ' rowspan="' . $rowspan . '"' : '') . ($width ? ' width="' . $width . '"' : '') . '>';
 }
-function parseMedia($m)
+function parseMedia(array $m)
 {
     global $c_type, $userid;
     $mediatype = $m[1];
@@ -307,7 +307,7 @@ function parseMedia($m)
     }
     return $str;
 }
-function parseFlash($m)
+function parseFlash(array $m)
 {
     $mediatype = 'swf';
     $url       = $m[1];
@@ -321,7 +321,7 @@ function parseFlash($m)
     return $str;
 }
 
-function autoAddLink($message)
+function autoAddLink(string $message)
 {
     $message = preg_replace(
         [
