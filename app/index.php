@@ -6,6 +6,7 @@ $dispatcher = FastRoute\simpleDispatcher(function (FastRoute\RouteCollector $r) 
     $r->get('/', 'index');
     $r->get('/detail', 'detail');
     $r->get('/detail/{id:\d+}', 'detail');
+    $r->get('/detail/{id:\d+}/{page:\d+}', 'detail');
     $r->get('/archive', 'archive');
     $r->get('/about', 'about');
     $r->get('/other', '404');
@@ -74,10 +75,10 @@ switch ($routeInfo[0]) {
         $pagesRoot = realpath(__DIR__ . '/pages');
         $realPage  = realpath($pageFile);
         if (
-            $pagesRoot === false
-            || $realPage === false
-            || ! is_file($realPage)
-            || ! str_starts_with($realPage, $pagesRoot . DIRECTORY_SEPARATOR)
+            $pagesRoot === false ||
+            $realPage === false ||
+            ! is_file($realPage) ||
+            ! str_starts_with($realPage, $pagesRoot . DIRECTORY_SEPARATOR)
         ) {
             if ($isApi) {
                 json_response([

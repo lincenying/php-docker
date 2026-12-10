@@ -17,7 +17,7 @@ PHP 8.3 + Nginx + MySQL 8.4 的 Docker 项目。页面由 Twig 渲染，路由�
 [`.env`](.env) 提供镜像标签，会提交到仓库：
 
 ```bash
-TAG=1.26.1127
+TAG=1.26.1210
 ```
 
 数据库路径和账号放在 [`.env.local`](.env.local)（已加入 `.gitignore`）。Compose 默认只读取 `.env`，启动时需要同时指定这两个文件。
@@ -86,7 +86,7 @@ docker compose --env-file .env --env-file .env.local down
 页面路由在 [`app/index.php`](app/index.php)：
 
 - `/` 首页
-- `/detail/{id}` 文章详情
+- `/detail/{id}`、`/detail/{id}/{page}` 文章详情
 - `/archive` 归档、`/about` 关于
 - `/api/article/list`、`/api/article/lists`、`/api/article/detail`
 - `POST /api/upload`、`/api/qiniu`

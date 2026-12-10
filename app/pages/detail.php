@@ -2,7 +2,14 @@
 require LCY_ROOT . 'inc/view.php';
 require LCY_ROOT . 'inc/archive.php';
 
-$id  = route_int(isset($routeVars) && is_array($routeVars) ? $routeVars : [], 'id');
+$routeVars = (isset($routeVars) && is_array($routeVars)) ? $routeVars : [];
+$id        = route_int($routeVars, 'id');
+$listPage  = route_int($routeVars, 'page', 1);
+if ($listPage < 1) {
+    $listPage = 1;
+} elseif ($listPage > 100000) {
+    $listPage = 100000;
+}
 $row = archive_row($id);
 if ($row === null) {
     http_response_code(404);
@@ -21,7 +28,7 @@ render_page('detail.twig', [
         'desc'    => $title,
     ],
     'row'      => $row,
-    'listPage' => request_int('page', 1, 1, 100000),
+    'listPage' => $listPage,
 ]);
 release_resources();
 exit;
