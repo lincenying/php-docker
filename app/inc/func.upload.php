@@ -259,8 +259,7 @@ class upload
         } else {
             ImageJPEG($newImg);
         }
-        ImageDestroy($newImg);
-        ImageDestroy($img);
+        unset($newImg, $img);
     }
 
     public function waterMark(string $photo)
@@ -334,8 +333,7 @@ class upload
         } else {
             ImageJPEG($newImg);
         }
-        ImageDestroy($newImg);
-        ImageDestroy($img);
+        unset($newImg, $img);
     }
 
     public function myImageResize(string $src_file, string $dst_file = ''): string | bool
