@@ -6,8 +6,9 @@ COPY --from=composer:2.8 /usr/bin/composer /usr/local/bin/composer
 RUN sed -i 's|deb.debian.org|mirrors.ustc.edu.cn|g' /etc/apt/sources.list.d/debian.sources \
     && apt-get update && apt-get install -y --no-install-recommends \
         libzip-dev \
+        libpq-dev \
         unzip \
-    && docker-php-ext-install -j"$(nproc)" pdo pdo_mysql zip \
+    && docker-php-ext-install -j"$(nproc)" pdo pdo_pgsql zip \
     && docker-php-ext-enable opcache \
     && rm -rf /var/lib/apt/lists/*
 
@@ -43,8 +44,8 @@ CMD ["php-fpm"]
 # docker pull swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/php:8.3-fpm
 # docker tag swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/php:8.3-fpm php:8.3-fpm
 # 构建镜像
-# docker build -t lincenying/app-php:1.26.1210 -f ./Dockerfile .
+# docker build -t lincenying/app-php:1.26.1217 -f ./Dockerfile .
 # 运行镜像
-# docker run -d --name container-php-app lincenying/app-php:1.26.1210
+# docker run -d --name container-php-app lincenying/app-php:1.26.1217
 # 进入镜像
 # docker exec -it container-php-app /bin/sh

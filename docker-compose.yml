@@ -8,14 +8,14 @@ services:
     networks:
       - app-network
     depends_on:
-      mysql_db_php:
+      postgres:
         condition: service_healthy
     environment:
-      DB_HOST: mysql_db_php
-      DB_PORT: 3306
-      DB_DATABASE: ${MYSQL_DATABASE:-database_name}
-      DB_USERNAME: ${MYSQL_USER:-MYSQL_user}
-      DB_PASSWORD: ${MYSQL_PASSWORD:-MYSQL_password}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: ${POSTGRES_DB:-mmfblog_v2}
+      DB_USERNAME: ${POSTGRES_USER:-postgres}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-POSTGRES_password}
       QINIU_ACCESS_KEY: ${QINIU_ACCESS_KEY:-}
       QINIU_SECRET_KEY: ${QINIU_SECRET_KEY:-}
       QINIU_BUCKET: ${QINIU_BUCKET:-default}
@@ -48,33 +48,33 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
-  mysql_db_php:
-    container_name: mysql-db-php
-    image: mysql:8.4
-    command: --mysql-native-password=ON
+  postgres:
+    container_name: postgres-db-php
+    image: postgres:18-alpine
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpassword}
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-database_name}
-      MYSQL_USER: ${MYSQL_USER:-MYSQL_user}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-MYSQL_password}
-    ports:
-      - "3306:3306"
+      POSTGRES_HOST: 0.0.0.0
+      POSTGRES_PORT: ${POSTGRES_PORT:-5432}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-POSTGRES_password}
+      POSTGRES_DB: ${POSTGRES_DB:-mmfblog_v2}
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
     volumes:
-      - ./app/mysql.sql:/home/mysql/mysql.sql
-      - ${MYSQL_DIR:-./data/mysqldb}:/var/lib/mysql
+      - ${POSTGRES_DIR:-./data/postgres}:/var/lib/postgresql
+      - ./app/postgres.sql:/docker-entrypoint-initdb.d/01-archive.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
-      interval: 5s
+      test:
+        - CMD-SHELL
+        - pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-mmfblog_v2}
+      interval: 3s
       timeout: 5s
-      retries: 30
-      start_period: 20s
+      retries: 20
+      start_period: 10s
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     networks:
       - app-network
     restart: unless-stopped
-
-volumes:
-  php-mysql-data:
-    driver: local
 
 networks:
   app-network:

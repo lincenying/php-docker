@@ -1,3 +1,12 @@
+## 2026-12-17 11:55:29
+
+- 数据库从 MySQL 8.4 改为 PostgreSQL 18，连接账号和数据目录与现有 Postgres 配置对齐
+- PHP 使用 `pdo_pgsql` 连接，文章列表分页改为 `LIMIT ... OFFSET ...`
+
+```
+feat: 数据库从 MySQL 切换为 PostgreSQL
+```
+
 ## 2026-12-10 15:27:25
 
 - 缩略图和水印处理结束后改为解除 `GdImage` 引用，不再调用已废弃的 `imagedestroy()`

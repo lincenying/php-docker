@@ -29,7 +29,7 @@ function archive_list(int $offset, int $limit): array
 {
     $offset = max(0, $offset);
     $limit  = max(1, $limit);
-    $sql    = 'SELECT * FROM archive ORDER BY c_id DESC LIMIT ' . $offset . ', ' . $limit;
+    $sql    = 'SELECT * FROM archive ORDER BY c_id DESC LIMIT ' . $limit . ' OFFSET ' . $offset;
     $list   = archive_cached($sql, [], function (DB $db) use ($sql) {
         return $db->query($sql, []);
     });

@@ -249,7 +249,7 @@ class page
     }
 
     /**
-     * 获取mysql 语句中limit需要的值
+     * 获取分页查询的偏移量
      *
      * @return string
      */

@@ -70,21 +70,21 @@ class DB
         $dbname         = $this->envOr('DB_DATABASE', (string) ($settings['dbname'] ?? ''));
         $user           = $this->envOr('DB_USERNAME', (string) ($settings['user'] ?? ''));
         $pass           = $this->envOr('DB_PASSWORD', (string) ($settings['password'] ?? ''));
-        $port           = $this->envOr('DB_PORT', '3306');
+        $port           = $this->envOr('DB_PORT', '5432');
         if (! preg_match('/^\d+$/', $port)) {
-            $port = '3306';
+            $port = '5432';
         }
-        $dsn = 'mysql:host=' . $host . ';port=' . $port . ';dbname=' . $dbname . ';charset=utf8mb4';
+        $dsn = 'pgsql:host=' . $host . ';port=' . $port . ';dbname=' . $dbname;
         try {
-            $this->pdo = new PDO($dsn, $user, $pass, [
-                PDO::MYSQL_ATTR_INIT_COMMAND => 'SET NAMES utf8mb4',
-            ]);
+            $this->pdo = new PDO($dsn, $user, $pass);
 
             # 我们现在可以记录致命错误的任何异常。
             $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
             # 禁用预准备语句的模拟，而使用真正的预准备语句。
             $this->pdo->setAttribute(PDO::ATTR_EMULATE_PREPARES, false);
+
+            $this->pdo->exec("SET client_encoding TO 'UTF8'");
 
             # 连接成功，将布尔值设置为真。
             $this->bConnected = true;
